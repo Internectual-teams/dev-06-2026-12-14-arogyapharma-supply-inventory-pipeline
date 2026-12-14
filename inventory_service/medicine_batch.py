@@ -1,0 +1,1 @@
+# Medicine batch data structure
