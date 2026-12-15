@@ -1,0 +1,41 @@
+transaction_id,date,region,medicine,category,stock_quantity,reorder_level,unit_cost_inr,supplier
+TXN001,2026-12-01,North,Paracetamol,Pain Relief,20.0,30.0,5.0,MedLife
+TXN002,2026-12-02,South,Amoxicillin,Antibiotics,27.0,33.0,12.0,HealthCare Ltd
+TXN003,2026-12-03,East,Cetirizine,Allergy,,36.0,8.0,PharmaPlus
+TXN004,2026-12-04,West,Ibuprofen,Pain Relief,41.0,39.0,10.0,MediSource
+TXN005,2026-12-05,North,Paracetamol,Pain Relief,48.0,42.0,5.0,MedLife
+TXN006,2026-12-06,South,Amoxicillin,Antibiotics,55.0,45.0,12.0,
+TXN007,2026-12-07,East,Cetirizine,Allergy,62.0,48.0,8.0,PharmaPlus
+TXN008,2026-12-08,West,Ibuprofen,Pain Relief,69.0,51.0,10.0,MediSource
+TXN009,2026-12-09,North,Paracetamol,Pain Relief,76.0,54.0,,MedLife
+TXN010,2026-12-10,South,Amoxicillin,Antibiotics,83.0,57.0,12.0,HealthCare Ltd
+TXN011,2026-12-11,East,Cetirizine,Allergy,90.0,60.0,8.0,PharmaPlus
+TXN012,2026-12-12,,Ibuprofen,Pain Relief,97.0,63.0,10.0,MediSource
+TXN013,2026-12-13,North,Paracetamol,Pain Relief,104.0,66.0,5.0,MedLife
+TXN014,2026-12-14,South,Amoxicillin,Antibiotics,111.0,69.0,12.0,HealthCare Ltd
+TXN015,2026-12-01,East,Cetirizine,Allergy,118.0,,8.0,PharmaPlus
+TXN016,2026-12-02,West,Ibuprofen,Pain Relief,125.0,75.0,10.0,MediSource
+TXN017,2026-12-03,North,Paracetamol,Pain Relief,132.0,78.0,5.0,MedLife
+TXN018,2026-12-04,South,,Antibiotics,139.0,81.0,12.0,HealthCare Ltd
+TXN019,2026-12-05,East,Cetirizine,Allergy,146.0,84.0,8.0,PharmaPlus
+TXN020,2026-12-06,West,Ibuprofen,Pain Relief,153.0,87.0,10.0,MediSource
+TXN021,,North,Paracetamol,Pain Relief,160.0,30.0,5.0,MedLife
+TXN022,2026-12-08,South,Amoxicillin,Antibiotics,167.0,33.0,12.0,HealthCare Ltd
+TXN023,2026-12-09,East,Cetirizine,Allergy,24.0,36.0,8.0,PharmaPlus
+TXN024,2026-12-10,West,Ibuprofen,Pain Relief,31.0,39.0,10.0,MediSource
+TXN025,2026-12-11,North,Paracetamol,Pain Relief,38.0,42.0,5.0,MedLife
+TXN026,2026-12-12,South,Amoxicillin,Antibiotics,45.0,45.0,12.0,HealthCare Ltd
+TXN027,2026-12-13,East,Cetirizine,Allergy,52.0,48.0,8.0,PharmaPlus
+TXN028,2026-12-14,West,Ibuprofen,Pain Relief,59.0,51.0,10.0,MediSource
+TXN029,2026-12-01,North,Paracetamol,Pain Relief,66.0,54.0,5.0,MedLife
+TXN030,2026-12-02,South,Amoxicillin,Antibiotics,73.0,57.0,12.0,HealthCare Ltd
+TXN031,2026-12-03,East,Cetirizine,Allergy,80.0,60.0,8.0,PharmaPlus
+TXN032,2026-12-04,West,Ibuprofen,Pain Relief,87.0,63.0,10.0,MediSource
+TXN033,2026-12-05,North,Paracetamol,Pain Relief,94.0,66.0,5.0,MedLife
+TXN034,2026-12-06,South,Amoxicillin,Antibiotics,101.0,69.0,12.0,HealthCare Ltd
+TXN035,2026-12-07,East,Cetirizine,Allergy,108.0,72.0,8.0,PharmaPlus
+TXN036,2026-12-08,West,Ibuprofen,Pain Relief,115.0,75.0,10.0,MediSource
+TXN003,2026-12-03,East,Cetirizine,Allergy,,36.0,8.0,PharmaPlus
+TXN008,2026-12-08,West,Ibuprofen,Pain Relief,69.0,51.0,10.0,MediSource
+TXN013,2026-12-13,North,Paracetamol,Pain Relief,104.0,66.0,5.0,MedLife
+TXN021,,North,Paracetamol,Pain Relief,160.0,30.0,5.0,MedLife
