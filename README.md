@@ -1,52 +1,47 @@
 # ArogyaPharma Supply & Inventory Pipeline
 
-**Team-epsilon** · Internectual Project Team · Sprint 2026-12-14 to 2026-12-18
+## Ticket: DA-038-W2-01
 
-## Client: ArogyaPharma Retail Chains
+### EDA & Inventory Data Cleansing Pipeline
 
-ArogyaPharma operates a massive network of retail pharmacies across urban and rural sectors. The central operations lead requires an automated system to process daily stock logs, identify supply chain bottlenecks, clean anomalous transaction records, and run advanced SQL analytics to forecast high-demand medicine categories without relying on external servers.
+## Project Overview
+This project creates a sample pharmacy inventory dataset and handles missing values and duplicate records using Python and Pandas.
 
-**Sprint goal:** Build an integrated data pipeline and validation engine to clean, analyze, and optimize inventory distribution across regional medicine hubs for ArogyaPharma.
+## Files Created
+- `main.py` – Generates raw inventory data and performs data cleaning.
+- `raw_inventory.csv` – Contains 40 raw inventory records with missing values and duplicates.
+- `client_inventory_export.csv` – Contains the cleaned inventory data.
+- `test_inventory.py` – Contains 8 data integrity test assertions.
 
-## Team and parts
+## Data Cleaning Process
+1. Generated 36 sample pharmacy inventory records.
+2. Introduced deliberate missing values.
+3. Added 4 duplicate records.
+4. Identified missing values using `isnull().sum()`.
+5. Detected duplicate records using `duplicated()`.
+6. Removed duplicates using `drop_duplicates()`.
+7. Filled missing numerical values using the median.
+8. Filled missing text and date values using the mode.
+9. Exported the cleaned dataset as `client_inventory_export.csv`.
 
-- **kaushik nitin lanjewar**: Core Inventory Data Structures & Integration Engine (integration owner this week)
+## Test Results
+All 8 data integrity tests passed.
 
-- **Praveenya RV**: EDA & Inventory Data Cleansing Pipeline
+- Raw records: 40
+- Duplicate records detected: 4
+- Cleaned records: 36
+- Missing values after cleaning: 0
+- Duplicate records after cleaning: 0
 
-- **Vignesh Aadepu**: Advanced SQL Analytics & Supply Chain Insights
+## Tools Used
+- Python
+- Pandas
+- CSV
+- Data Cleaning
+- Data Validation
 
-## Contract between the parts
-
-Repository Folder Structure:
-- /inventory_service (Owned by kaushik)
-- /eda_pipeline (Owned by Praveenya)
-- /sql_analytics (Owned by Vignesh)
-
-Interfaces:
-- inventory_service exposes a Python module with function `process_inventory_logs(filepath)` returning a validated JSON string of stock records.
-- eda_pipeline reads CSV exports and outputs `cleaned_inventory.csv` containing columns: [product_id, category, stock_level, expiry_date, status].
-- sql_analytics consumes `cleaned_inventory.csv` to run advanced queries on inventory turnover and retention.
-
-Shared Files Table:
-| File | Produced by | Used by | Ready by Day | Sample Copy |
-| cleaned_inventory.csv | eda_pipeline (Praveenya) | sql_analytics (Vignesh) | Day 3 | data/sample_cleaned.csv |
-
-How to run:
-Run each module locally via Python scripts or test suites specified in the respective folders.
-
-## How we work
-
-1. Create a branch named after your ticket key (for example `aiml-07-w5-02`). Never push directly to `main`.
-
-2. Build your ticket in your part's folder. Commit often with clear messages.
-
-3. Open a pull request into `main` and submit the PR link on your ticket in the Internectual workspace.
-
-4. Review one teammate's pull request every week (comment and approve).
-
-5. The integration owner merges approved pull requests, makes everything run together, updates this README with run steps and the live demo link.
-
-
-
-_This repository is private during the sprint and becomes public afterwards so you can show it in your portfolio._
+## How to Run
+```bash
+python main.py
+python test_inventory.py
+```
