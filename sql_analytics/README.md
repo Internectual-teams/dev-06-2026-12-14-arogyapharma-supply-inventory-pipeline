@@ -1,6 +1,6 @@
 # SQL Analytics Module (`/sql_analytics`)
 
-Local SQLite ingestion and analytics module for the **ArogyaPharma Supply & Inventory Pipeline** (Ticket `DA-0002-W4-01`).
+Local SQLite ingestion and analytics module for the **ArogyaPharma Supply & Inventory Pipeline** (Tickets `DA-0002-W4-01`, `DA-0002-W4-02`).
 
 ## Expected Input Contract
 
@@ -33,6 +33,20 @@ python sql_analytics/ingest_inventory.py --csv cleaned_inventory.csv --db sql_an
 - `--csv`: Path to input CSV file (default: `cleaned_inventory.csv`).
 - `--db`: Path to SQLite database file (default: `sql_analytics/arogya_inventory.db`).
 - `--mode`: `replace` (rebuilds `inventory` table, default) or `append`.
+
+## Category Stock Analytics (`DA-0002-W4-02`)
+
+SQL queries in `sql_analytics/category_stock_queries.sql` use CTEs (`WITH`) and conditional/scalar subqueries to rank medicine categories by stock volume:
+
+```bash
+python -m sql_analytics.category_analytics --db sql_analytics/arogya_inventory.db --query ranking
+```
+
+Or directly as a script:
+
+```bash
+python sql_analytics/category_analytics.py --db sql_analytics/arogya_inventory.db --query above-average
+```
 
 ## Running Tests
 
