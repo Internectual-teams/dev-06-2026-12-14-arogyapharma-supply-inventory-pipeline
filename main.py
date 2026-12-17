@@ -2,94 +2,102 @@
 import pandas as pd
 from pathlib import Path
 
-
-# Get the current project folder
 BASE_DIR = Path(__file__).parent
 
-# Read the cleaned inventory dataset
-input_file = BASE_DIR / "client_inventory_export.csv"
-output_file = BASE_DIR / "inventory_with_outliers.csv"
-
-df = pd.read_csv(input_file)
+INPUT_FILE = BASE_DIR / "raw_inventory.csv"
+OUTPUT_FILE = BASE_DIR / "cleaned_inventory.csv"
 
 
-def detect_outliers(data, column):
-    """
-    Detect outliers using the IQR method.
-    Handles empty data and uniform distributions.
-    """
+def clean_inventory(input_file):
+    # Load the raw inventory data
+    df = pd.read_csv(input_file)
 
-    if column not in data.columns:
-        raise ValueError(f"Column '{column}' not found.")
+    # Standardize column names
+    df.columns = (
+        df.columns.str.strip()
+        .str.lower()
+        .str.replace(" ", "_")
+    )
 
-    result = data.copy()
-    values = pd.to_numeric(result[column], errors="coerce")
+    # Remove completely duplicated rows
+    df = df.drop_duplicates().copy()
 
-    valid_values = values.dropna()
+    # Clean text columns
+    text_columns = [
+        "transaction_id",
+        "region",
+        "medicine",
+        "category",
+        "supplier"
+    ]
 
-    if valid_values.empty:
-        result["is_outlier"] = False
-        stats = {
-            "mean": None,
-            "median": None,
-            "Q1": None,
-            "Q3": None,
-            "IQR": None,
-            "lower_bound": None,
-            "upper_bound": None
-        }
-        return result, stats
+    for column in text_columns:
+        df[column] = df[column].astype("string").str.strip()
 
-    # Calculate summary statistics
-    mean_value = valid_values.mean()
-    median_value = valid_values.median()
-    q1 = valid_values.quantile(0.25)
-    q3 = valid_values.quantile(0.75)
-    iqr = q3 - q1
+    # Convert date column
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
 
-    # Calculate IQR boundaries
-    lower_bound = q1 - (1.5 * iqr)
-    upper_bound = q3 + (1.5 * iqr)
+    # Convert numeric columns
+    numeric_columns = [
+        "stock_quantity",
+        "reorder_level",
+        "unit_cost_inr"
+    ]
 
-    # Flag outliers
-    result["is_outlier"] = (
-        (values < lower_bound) | (values > upper_bound)
-    ).fillna(False)
+    for column in numeric_columns:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
 
-    stats = {
-        "mean": mean_value,
-        "median": median_value,
-        "Q1": q1,
-        "Q3": q3,
-        "IQR": iqr,
-        "lower_bound": lower_bound,
-        "upper_bound": upper_bound
-    }
+    # Handle missing numeric values using median
+    for column in numeric_columns:
+        if df[column].isna().any():
+            median_value = df[column].median()
+            if pd.notna(median_value):
+                df[column] = df[column].fillna(median_value)
 
-    return result, stats
+    # Handle missing text and date values using mode
+    for column in ["date"] + text_columns:
+        if df[column].isna().any():
+            mode_values = df[column].mode()
+            if not mode_values.empty:
+                df[column] = df[column].fillna(mode_values.iloc[0])
+
+    # Return cleaned dataset
+    return df
 
 
-# Run outlier detection on stock quantity
-result, statistics = detect_outliers(df, "stock_quantity")
+def validate_inventory(df):
+    expected_columns = [
+        "transaction_id",
+        "date",
+        "region",
+        "medicine",
+        "category",
+        "stock_quantity",
+        "reorder_level",
+        "unit_cost_inr",
+        "supplier"
+    ]
 
-# Display summary statistics
-print("\nINVENTORY STOCK SUMMARY")
-print("-----------------------")
+    assert list(df.columns) == expected_columns
+    assert not df.duplicated().any()
+    assert df.isna().sum().sum() == 0
+    assert df["transaction_id"].is_unique
 
-for name, value in statistics.items():
-    print(f"{name}: {value}")
+    return True
 
-# Display detected outliers
-outliers = result[result["is_outlier"]]
 
-print("\nOUTLIER RECORDS")
-print("---------------")
-print(outliers[["transaction_id", "medicine", "stock_quantity"]])
+if __name__ == "__main__":
+    cleaned_df = clean_inventory(INPUT_FILE)
 
-print(f"\nTotal records: {len(result)}")
-print(f"Outliers detected: {len(outliers)}")
+    validate_inventory(cleaned_df)
 
-# Save results
-result.to_csv(output_file, index=False)
+    cleaned_df.to_csv(OUTPUT_FILE, index=False, date_format="%Y-%m-%d")
 
-print(f"\nResults saved to: {output_file.name}")
+    print("INVENTORY CLEANING COMPLETED")
+    print("---------------------------")
+    print("Total records:", len(cleaned_df))
+    print("Total columns:", len(cleaned_df.columns))
+    print("Duplicate rows:", cleaned_df.duplicated().sum())
+    print("Missing values:", cleaned_df.isna().sum().sum())
+    print("Schema validation: PASSED")
+    print("Output saved as:", OUTPUT_FILE.name)
