@@ -1,52 +1,50 @@
-# ArogyaPharma Supply & Inventory Pipeline
+# DA-038-W2-02: Detect Outliers and Anomalies in Stock Quantities
 
-**Team-epsilon** · Internectual Project Team · Sprint 2026-12-14 to 2026-12-18
+## Project Overview
+This project identifies unusual stock quantity values in the ArogyaPharma inventory dataset using the Interquartile Range (IQR) method.
 
-## Client: ArogyaPharma Retail Chains
+## Dataset
+- Input file: `client_inventory_export.csv`
+- Total records: 36
+- Total columns: 9
+- Analysis column: `stock_quantity`
 
-ArogyaPharma operates a massive network of retail pharmacies across urban and rural sectors. The central operations lead requires an automated system to process daily stock logs, identify supply chain bottlenecks, clean anomalous transaction records, and run advanced SQL analytics to forecast high-demand medicine categories without relying on external servers.
+## Methodology
+1. Loaded the cleaned inventory dataset using Pandas.
+2. Calculated mean, median, Q1, Q3 and IQR.
+3. Calculated lower and upper outlier boundaries using the IQR method.
+4. Added an `is_outlier` column to flag unusual stock quantities.
+5. Saved the results to `inventory_with_outliers.csv`.
 
-**Sprint goal:** Build an integrated data pipeline and validation engine to clean, analyze, and optimize inventory distribution across regional medicine hubs for ArogyaPharma.
+## Results
+- Mean: 85.53
+- Median: 83
+- Q1: 54.25
+- Q3: 112
+- IQR: 57.75
+- Lower boundary: -32.375
+- Upper boundary: 198.625
+- Outliers detected: 0
 
-## Team and parts
+No records were identified as outliers in the original dataset.
 
-- **kaushik nitin lanjewar**: Core Inventory Data Structures & Integration Engine (integration owner this week)
+## Testing
+Four tests were successfully completed:
+1. Detection of an unusually high stock quantity.
+2. Handling of uniform data.
+3. Handling of an empty dataset.
+4. Handling of missing stock values.
 
-- **Praveenya RV**: EDA & Inventory Data Cleansing Pipeline
+**Result: All 4 tests passed successfully.**
 
-- **Vignesh Aadepu**: Advanced SQL Analytics & Supply Chain Insights
+## Files
+- `main.py` – Outlier detection implementation.
+- `test_outliers.py` – Data integrity and edge-case tests.
+- `client_inventory_export.csv` – Input inventory dataset.
+- `inventory_with_outliers.csv` – Output dataset with outlier flags.
+- `README.md` – Project documentation.
 
-## Contract between the parts
-
-Repository Folder Structure:
-- /inventory_service (Owned by kaushik)
-- /eda_pipeline (Owned by Praveenya)
-- /sql_analytics (Owned by Vignesh)
-
-Interfaces:
-- inventory_service exposes a Python module with function `process_inventory_logs(filepath)` returning a validated JSON string of stock records.
-- eda_pipeline reads CSV exports and outputs `cleaned_inventory.csv` containing columns: [product_id, category, stock_level, expiry_date, status].
-- sql_analytics consumes `cleaned_inventory.csv` to run advanced queries on inventory turnover and retention.
-
-Shared Files Table:
-| File | Produced by | Used by | Ready by Day | Sample Copy |
-| cleaned_inventory.csv | eda_pipeline (Praveenya) | sql_analytics (Vignesh) | Day 3 | data/sample_cleaned.csv |
-
-How to run:
-Run each module locally via Python scripts or test suites specified in the respective folders.
-
-## How we work
-
-1. Create a branch named after your ticket key (for example `aiml-07-w5-02`). Never push directly to `main`.
-
-2. Build your ticket in your part's folder. Commit often with clear messages.
-
-3. Open a pull request into `main` and submit the PR link on your ticket in the Internectual workspace.
-
-4. Review one teammate's pull request every week (comment and approve).
-
-5. The integration owner merges approved pull requests, makes everything run together, updates this README with run steps and the live demo link.
-
-
-
-_This repository is private during the sprint and becomes public afterwards so you can show it in your portfolio._
+## Technologies Used
+- Python
+- Pandas
+- IQR statistical method
