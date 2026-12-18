@@ -1,58 +1,72 @@
-"""ArogyaPharma integrated inventory pipeline."""
 
-import os
+"""DA-038-W2-04: Write Comprehensive EDA Findings Note"""
 
-from inventory_service.inventory_manager import process_inventory_logs
-from eda_pipeline.data_cleaning import (
-    export_cleaned_inventory,
-    generate_inventory_summary
-)
-from sql_analytics.main import run_sql_analytics
+import pandas as pd
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent
+INPUT_FILE = BASE_DIR / "cleaned_inventory.csv"
 
 
-def run_pipeline(
-    input_path="data/inventory_logs.json",
-    cleaned_path="cleaned_inventory.csv",
-    database_path="inventory.db"
-):
-    """Execute the complete inventory data pipeline."""
+def perform_eda():
+    # Load the cleaned inventory dataset
+    df = pd.read_csv(INPUT_FILE, parse_dates=["date"])
 
-    print("\n=== ArogyaPharma Inventory Pipeline ===")
+    print("AROGYAPHARMA - EDA FINDINGS")
+    print("--------------------------")
 
-    # Step 1: Process inventory data
-    print("\n1. Processing inventory records...")
+    # Basic dataset information
+    print("\n1. DATA OVERVIEW")
+    print("Total records:", len(df))
+    print("Total columns:", len(df.columns))
 
-    inventory = process_inventory_logs(input_path)
+    # Data quality
+    print("\n2. DATA QUALITY")
+    print("Missing values:", df.isna().sum().sum())
+    print("Duplicate rows:", df.duplicated().sum())
 
-    print(f"Valid inventory records: {len(inventory)}")
+    # Numeric distribution
+    print("\n3. STOCK DISTRIBUTION")
+    print("Average stock:", round(df["stock_quantity"].mean(), 2))
+    print("Median stock:", df["stock_quantity"].median())
+    print("Minimum stock:", df["stock_quantity"].min())
+    print("Maximum stock:", df["stock_quantity"].max())
 
-    # Step 2: Clean and export inventory
-    print("\n2. Running EDA and data cleaning...")
+    # Outlier detection using IQR
+    q1 = df["stock_quantity"].quantile(0.25)
+    q3 = df["stock_quantity"].quantile(0.75)
+    iqr = q3 - q1
 
-    cleaned_file = export_cleaned_inventory(
-        inventory, cleaned_path
-    )
+    lower_bound = q1 - 1.5 * iqr
+    upper_bound = q3 + 1.5 * iqr
 
-    summary = generate_inventory_summary(inventory)
+    outliers = df[
+        (df["stock_quantity"] < lower_bound) |
+        (df["stock_quantity"] > upper_bound)
+    ]
 
-    print("EDA summary:", summary)
+    print("\n4. OUTLIER ANALYSIS")
+    print("Q1:", q1)
+    print("Q3:", q3)
+    print("IQR:", iqr)
+    print("Lower bound:", lower_bound)
+    print("Upper bound:", upper_bound)
+    print("Outliers detected:", len(outliers))
 
-    # Step 3: Run SQL analytics
-    print("\n3. Running SQL analytics...")
+    # Region distribution
+    print("\n5. REGIONAL DISTRIBUTION")
+    print(df.groupby("region")["stock_quantity"].sum())
 
-    analytics = run_sql_analytics(
-        cleaned_file, database_path
-    )
+    # Medicine category distribution
+    print("\n6. CATEGORY DISTRIBUTION")
+    print(df.groupby("category")["stock_quantity"].sum())
 
-    print("\n=== Pipeline Completed Successfully ===")
+    # Supplier distribution
+    print("\n7. SUPPLIER DISTRIBUTION")
+    print(df["supplier"].value_counts())
 
-    return {
-        "inventory_records": len(inventory),
-        "cleaned_file": cleaned_file,
-        "eda_summary": summary,
-        "sql_analytics": analytics
-    }
+    print("\nEDA ANALYSIS COMPLETED SUCCESSFULLY!")
 
 
 if __name__ == "__main__":
-    run_pipeline()
+    perform_eda()
