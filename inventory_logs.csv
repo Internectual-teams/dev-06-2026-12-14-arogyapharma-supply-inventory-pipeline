@@ -1,0 +1,5 @@
+batch_id,medicine_name,category,quantity,expiry_date
+B101,Paracetamol,Pain Relief,500,2027-06-15
+B102,Cetirizine,Allergy,200,2027-03-10
+B103,Amoxicillin,Antibiotic,350,2027-01-20
+B104,Vitamin C,Supplement,-50,2027-09-10
