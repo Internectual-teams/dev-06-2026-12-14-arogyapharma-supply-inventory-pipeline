@@ -1,0 +1,37 @@
+[
+    {
+        "product_id": "MED001",
+        "category": "Pain Relief",
+        "stock_level": 500,
+        "expiry_date": "2028-12-31",
+        "status": "available"
+    },
+    {
+        "product_id": "MED002",
+        "category": "Antibiotic",
+        "stock_level": 40,
+        "expiry_date": "2028-06-30",
+        "status": "low_stock"
+    },
+    {
+        "product_id": "MED003",
+        "category": "Antihistamine",
+        "stock_level": 0,
+        "expiry_date": "2027-09-15",
+        "status": "out_of_stock"
+    },
+    {
+        "product_id": "MED004",
+        "category": "Pain Relief",
+        "stock_level": 250,
+        "expiry_date": "2028-10-20",
+        "status": "available"
+    },
+    {
+        "product_id": "MED005",
+        "category": "Antibiotic",
+        "stock_level": 120,
+        "expiry_date": "2028-11-15",
+        "status": "available"
+    }
+]
