@@ -1,103 +1,147 @@
 
-import pandas as pd
-from pathlib import Path
+"""SD-063-W2-02: Implement Modular Data Validation Pipeline.
 
-BASE_DIR = Path(__file__).parent
+Validates medicine inventory records and inventory sets.
+"""
 
-INPUT_FILE = BASE_DIR / "raw_inventory.csv"
-OUTPUT_FILE = BASE_DIR / "cleaned_inventory.csv"
-
-
-def clean_inventory(input_file):
-    # Load the raw inventory data
-    df = pd.read_csv(input_file)
-
-    # Standardize column names
-    df.columns = (
-        df.columns.str.strip()
-        .str.lower()
-        .str.replace(" ", "_")
-    )
-
-    # Remove completely duplicated rows
-    df = df.drop_duplicates().copy()
-
-    # Clean text columns
-    text_columns = [
-        "transaction_id",
-        "region",
-        "medicine",
-        "category",
-        "supplier"
-    ]
-
-    for column in text_columns:
-        df[column] = df[column].astype("string").str.strip()
-
-    # Convert date column
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
-
-    # Convert numeric columns
-    numeric_columns = [
-        "stock_quantity",
-        "reorder_level",
-        "unit_cost_inr"
-    ]
-
-    for column in numeric_columns:
-        df[column] = pd.to_numeric(df[column], errors="coerce")
-
-    # Handle missing numeric values using median
-    for column in numeric_columns:
-        if df[column].isna().any():
-            median_value = df[column].median()
-            if pd.notna(median_value):
-                df[column] = df[column].fillna(median_value)
-
-    # Handle missing text and date values using mode
-    for column in ["date"] + text_columns:
-        if df[column].isna().any():
-            mode_values = df[column].mode()
-            if not mode_values.empty:
-                df[column] = df[column].fillna(mode_values.iloc[0])
-
-    # Return cleaned dataset
-    return df
+from datetime import datetime
 
 
-def validate_inventory(df):
-    expected_columns = [
-        "transaction_id",
-        "date",
-        "region",
-        "medicine",
-        "category",
-        "stock_quantity",
-        "reorder_level",
-        "unit_cost_inr",
-        "supplier"
-    ]
+REQUIRED_FIELDS = {
+    "batch_id",
+    "medicine_name",
+    "category",
+    "quantity",
+    "expiry_date"
+}
 
-    assert list(df.columns) == expected_columns
-    assert not df.duplicated().any()
-    assert df.isna().sum().sum() == 0
-    assert df["transaction_id"].is_unique
 
-    return True
+def validate_inventory_record(record):
+    """Validate a single medicine inventory dictionary."""
+
+    errors = []
+
+    if not isinstance(record, dict):
+        return False, ["Inventory record must be a dictionary"]
+
+    missing_fields = REQUIRED_FIELDS - record.keys()
+    extra_fields = record.keys() - REQUIRED_FIELDS
+
+    if missing_fields:
+        errors.append(
+            f"Missing fields: {', '.join(sorted(missing_fields))}"
+        )
+
+    if extra_fields:
+        errors.append(
+            f"Unexpected fields: {', '.join(sorted(extra_fields))}"
+        )
+
+    for field in ("batch_id", "medicine_name", "category"):
+        if field in record:
+            value = record[field]
+
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{field} must be a non-empty string")
+
+    if "quantity" in record:
+        quantity = record["quantity"]
+
+        if isinstance(quantity, bool) or not isinstance(quantity, int):
+            errors.append("Quantity must be an integer")
+        elif quantity < 0:
+            errors.append("Quantity cannot be negative")
+
+    if "expiry_date" in record:
+        expiry_date = record["expiry_date"]
+
+        if not isinstance(expiry_date, str):
+            errors.append("Expiry date must be a string")
+        else:
+            try:
+                parsed_date = datetime.strptime(
+                    expiry_date, "%Y-%m-%d"
+                )
+
+                if parsed_date.strftime("%Y-%m-%d") != expiry_date:
+                    errors.append("Expiry date must use YYYY-MM-DD format")
+
+            except ValueError:
+                errors.append("Expiry date must be a valid YYYY-MM-DD date")
+
+    return len(errors) == 0, errors
+
+
+def validate_inventory_set(inventory_set):
+    """Validate a set containing unique medicine batch IDs."""
+
+    errors = []
+
+    if not isinstance(inventory_set, (set, frozenset)):
+        return False, ["Inventory IDs must be provided as a set"]
+
+    for batch_id in inventory_set:
+        if not isinstance(batch_id, str) or not batch_id.strip():
+            errors.append("Every batch ID must be a non-empty string")
+
+    return len(errors) == 0, errors
+
+
+def validate_inventory_batch(records):
+    """Validate multiple inventory records efficiently."""
+
+    if not isinstance(records, (list, tuple)):
+        return False, ["Inventory batch must be a list or tuple"]
+
+    errors = []
+    seen_batch_ids = set()
+
+    for index, record in enumerate(records):
+        is_valid, record_errors = validate_inventory_record(record)
+
+        if not is_valid:
+            for error in record_errors:
+                errors.append(f"Record {index + 1}: {error}")
+            continue
+
+        batch_id = record["batch_id"]
+
+        if batch_id in seen_batch_ids:
+            errors.append(
+                f"Record {index + 1}: Duplicate batch ID '{batch_id}'"
+            )
+        else:
+            seen_batch_ids.add(batch_id)
+
+    return len(errors) == 0, errors
+
+
+def main():
+    """Run a sample inventory validation."""
+
+    sample_inventory = {
+        "batch_id": "MED001",
+        "medicine_name": "Paracetamol",
+        "category": "Pain Relief",
+        "quantity": 100,
+        "expiry_date": "2027-12-31"
+    }
+
+    is_valid, errors = validate_inventory_record(sample_inventory)
+
+    if is_valid:
+        print("Inventory record is valid.")
+    else:
+        print("Inventory record is invalid.")
+        for error in errors:
+            print(error)
+
+    inventory_ids = {"MED001", "MED002", "MED003"}
+
+    is_valid, errors = validate_inventory_set(inventory_ids)
+
+    print("Inventory set is valid." if is_valid else errors)
 
 
 if __name__ == "__main__":
-    cleaned_df = clean_inventory(INPUT_FILE)
-
-    validate_inventory(cleaned_df)
-
-    cleaned_df.to_csv(OUTPUT_FILE, index=False, date_format="%Y-%m-%d")
-
-    print("INVENTORY CLEANING COMPLETED")
-    print("---------------------------")
-    print("Total records:", len(cleaned_df))
-    print("Total columns:", len(cleaned_df.columns))
-    print("Duplicate rows:", cleaned_df.duplicated().sum())
-    print("Missing values:", cleaned_df.isna().sum().sum())
-    print("Schema validation: PASSED")
-    print("Output saved as:", OUTPUT_FILE.name)
+    main()
