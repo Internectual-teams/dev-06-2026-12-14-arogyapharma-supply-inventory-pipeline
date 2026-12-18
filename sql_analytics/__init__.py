@@ -58,3 +58,4 @@ def __getattr__(name: str):
 
         return getattr(window_analytics, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+"""ArogyaPharma SQL analytics package. """

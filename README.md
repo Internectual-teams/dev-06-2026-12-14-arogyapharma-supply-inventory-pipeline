@@ -1,52 +1,58 @@
-# ArogyaPharma Supply & Inventory Pipeline
 
-**Team-epsilon** · Internectual Project Team · Sprint 2026-12-14 to 2026-12-18
+## Acceptance Criteria
 
-## Client: ArogyaPharma Retail Chains
+- [x] Created a MedicineBatch class with validation.
+- [x] Added type hints to class attributes and methods.
+- [x] Implemented InventoryManager for managing medicine batches.
+- [x] Added batch lookup using batch ID.
+- [x] Implemented category-based searching.
+- [x] Implemented sorting by quantity, expiry date, and medicine name.
+- [x] Added CSV inventory processing with error handling.
+- [x] Added unit tests using pytest.
+- [x] Covered edge cases such as empty inputs, duplicate IDs, and invalid data.
+# DA-038-W2-04 – Write Comprehensive EDA Findings Note
 
-ArogyaPharma operates a massive network of retail pharmacies across urban and rural sectors. The central operations lead requires an automated system to process daily stock logs, identify supply chain bottlenecks, clean anomalous transaction records, and run advanced SQL analytics to forecast high-demand medicine categories without relying on external servers.
+## Project
+ArogyaPharma Supply & Inventory Pipeline
 
-**Sprint goal:** Build an integrated data pipeline and validation engine to clean, analyze, and optimize inventory distribution across regional medicine hubs for ArogyaPharma.
+## Objective
+Analyze cleaned pharmacy inventory data and document findings about data quality, stock distributions, outliers and business recommendations.
 
-## Team and parts
+## Files
+- main.py – Performs exploratory data analysis.
+- test_eda.py – Validates EDA metrics and report sections.
+- cleaned_inventory.csv – Cleaned ArogyaPharma inventory dataset.
+- eda_report.md – Professional EDA findings report.
 
-- **kaushik nitin lanjewar**: Core Inventory Data Structures & Integration Engine (integration owner this week)
+## Analysis Performed
+1. Dataset overview
+2. Missing values and duplicate checks
+3. Stock quantity distribution
+4. Outlier detection using IQR
+5. Regional stock distribution
+6. Medicine category distribution
+7. Supplier distribution
+8. Business recommendations
 
-- **Praveenya RV**: EDA & Inventory Data Cleansing Pipeline
+## Key Findings
+- Total records: 36
+- Total columns: 9
+- Missing values: 0
+- Duplicate rows: 0
+- Average stock: 85.53
+- Outliers detected: 0
+- Highest stock region: East
+- Highest stock category: Pain Relief
 
-- **Vignesh Aadepu**: Advanced SQL Analytics & Supply Chain Insights
+## How to Run
 
-## Contract between the parts
+Run the EDA program:
 
-Repository Folder Structure:
-- /inventory_service (Owned by kaushik)
-- /eda_pipeline (Owned by Praveenya)
-- /sql_analytics (Owned by Vignesh)
+    py main.py
 
-Interfaces:
-- inventory_service exposes a Python module with function `process_inventory_logs(filepath)` returning a validated JSON string of stock records.
-- eda_pipeline reads CSV exports and outputs `cleaned_inventory.csv` containing columns: [product_id, category, stock_level, expiry_date, status].
-- sql_analytics consumes `cleaned_inventory.csv` to run advanced queries on inventory turnover and retention.
+Run the validation tests:
 
-Shared Files Table:
-| File | Produced by | Used by | Ready by Day | Sample Copy |
-| cleaned_inventory.csv | eda_pipeline (Praveenya) | sql_analytics (Vignesh) | Day 3 | data/sample_cleaned.csv |
+    py test_eda.py
 
-How to run:
-Run each module locally via Python scripts or test suites specified in the respective folders.
-
-## How we work
-
-1. Create a branch named after your ticket key (for example `aiml-07-w5-02`). Never push directly to `main`.
-
-2. Build your ticket in your part's folder. Commit often with clear messages.
-
-3. Open a pull request into `main` and submit the PR link on your ticket in the Internectual workspace.
-
-4. Review one teammate's pull request every week (comment and approve).
-
-5. The integration owner merges approved pull requests, makes everything run together, updates this README with run steps and the live demo link.
-
-
-
-_This repository is private during the sprint and becomes public afterwards so you can show it in your portfolio._
+## Test Results
+All 5 EDA validation tests passed successfully.
