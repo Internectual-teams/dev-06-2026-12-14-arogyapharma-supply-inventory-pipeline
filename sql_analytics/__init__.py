@@ -1,0 +1,1 @@
+"""ArogyaPharma SQL analytics package. """
