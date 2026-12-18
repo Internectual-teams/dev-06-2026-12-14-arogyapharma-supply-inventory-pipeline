@@ -1,6 +1,6 @@
 # SQL Analytics Module (`/sql_analytics`)
 
-Local SQLite ingestion and analytics module for the **ArogyaPharma Supply & Inventory Pipeline** (Tickets `DA-0002-W4-01`, `DA-0002-W4-02`, `DA-0002-W4-03`).
+Local SQLite ingestion and analytics module for the **ArogyaPharma Supply & Inventory Pipeline** (Tickets `DA-0002-W4-01`, `DA-0002-W4-02`, `DA-0002-W4-03`, `DA-0002-W4-04`).
 
 ## Expected Input Contract
 
@@ -60,6 +60,20 @@ Or directly as a script:
 
 ```bash
 python sql_analytics/window_analytics.py --db sql_analytics/arogya_inventory.db --query expiry-trends
+```
+
+## Cohort & Lifecycle Funnel Analytics (`DA-0002-W4-04`)
+
+SQL queries in `sql_analytics/lifecycle_queries.sql` compute monthly expiry cohort retention, a 4-stage lifecycle funnel with conversion/drop-off percentages, and category restocking priority metrics:
+
+```bash
+python -m sql_analytics.lifecycle_analytics --db sql_analytics/arogya_inventory.db --query funnel --reference-date 2026-12-18 --format table
+```
+
+Or directly as a script:
+
+```bash
+python sql_analytics/lifecycle_analytics.py --db sql_analytics/arogya_inventory.db --query cohort --reference-date 2026-12-18 --format json
 ```
 
 ## Running Tests

@@ -63,6 +63,7 @@ def execute_named_query(
     query_name: str,
     sql_path: str | Path = DEFAULT_SQL_PATH,
     explain: bool = False,
+    params: dict[str, Any] | Sequence[Any] = (),
 ) -> list[dict[str, Any]]:
     """Run a named analytics query (or its query plan) against SQLite."""
     queries = load_queries(sql_path=sql_path)
@@ -89,7 +90,7 @@ def execute_named_query(
                 f"Table '{INVENTORY_TABLE_NAME}' is missing or has an invalid schema."
             )
         conn.row_factory = sqlite3.Row
-        rows = conn.execute(sql_text).fetchall()
+        rows = conn.execute(sql_text, params).fetchall()
         return [dict(row) for row in rows]
     except sqlite3.Error as exc:
         raise CategoryAnalyticsError(f"Failed executing query {query_name!r}: {exc}") from exc

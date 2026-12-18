@@ -18,14 +18,18 @@ __all__ = [
     "create_inventory_table",
     "execute_named_query",
     "explain_window_query_plan",
+    "format_tabular_report",
     "get_table_schema",
     "ingest_csv_to_sqlite",
     "load_and_validate_csv",
     "load_queries",
     "run_above_average_categories",
     "run_category_stock_ranking",
+    "run_expiry_cohort_retention",
     "run_expiry_running_totals",
+    "run_inventory_lifecycle_funnel",
     "run_partitioned_stock_distribution",
+    "run_restocking_action_funnel",
     "verify_table_schema",
 ]
 
@@ -57,4 +61,13 @@ def __getattr__(name: str):
         from sql_analytics import window_analytics
 
         return getattr(window_analytics, name)
+    if name in {
+        "format_tabular_report",
+        "run_expiry_cohort_retention",
+        "run_inventory_lifecycle_funnel",
+        "run_restocking_action_funnel",
+    }:
+        from sql_analytics import lifecycle_analytics
+
+        return getattr(lifecycle_analytics, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
