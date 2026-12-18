@@ -58,19 +58,20 @@ def load_queries(sql_path: str | Path = DEFAULT_SQL_PATH) -> dict[str, str]:
     return parsed
 
 
-def _execute_named_query(
+def execute_named_query(
     db_source: str | Path | sqlite3.Connection,
     query_name: str,
     sql_path: str | Path = DEFAULT_SQL_PATH,
+    explain: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run a named analytics query against a SQLite database path or connection."""
+    """Run a named analytics query (or its query plan) against SQLite."""
     queries = load_queries(sql_path=sql_path)
     if query_name not in queries:
         raise CategoryAnalyticsError(
             f"Query {query_name!r} not found in '{sql_path}'."
         )
 
-    sql_text = queries[query_name]
+    sql_text = f"EXPLAIN QUERY PLAN {queries[query_name]}" if explain else queries[query_name]
     owns_connection = not isinstance(db_source, sqlite3.Connection)
 
     if owns_connection:
@@ -103,7 +104,7 @@ def run_category_stock_ranking(
     sql_path: str | Path = DEFAULT_SQL_PATH,
 ) -> list[dict[str, Any]]:
     """Rank all medicine categories by total stock volume with conditional metrics."""
-    return _execute_named_query(
+    return execute_named_query(
         db_source=db_source,
         query_name="rank_categories_by_stock_volume",
         sql_path=sql_path,
@@ -115,7 +116,7 @@ def run_above_average_categories(
     sql_path: str | Path = DEFAULT_SQL_PATH,
 ) -> list[dict[str, Any]]:
     """Return categories whose total stock exceeds the category-level average."""
-    return _execute_named_query(
+    return execute_named_query(
         db_source=db_source,
         query_name="filter_above_average_categories",
         sql_path=sql_path,

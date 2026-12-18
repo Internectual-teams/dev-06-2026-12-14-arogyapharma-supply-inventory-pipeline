@@ -43,6 +43,16 @@ CREATE INDEX IF NOT EXISTS idx_{INVENTORY_TABLE_NAME}_category
 ON {INVENTORY_TABLE_NAME} (category);
 """
 
+CREATE_CATEGORY_STOCK_INDEX_SQL = f"""
+CREATE INDEX IF NOT EXISTS idx_{INVENTORY_TABLE_NAME}_category_stock
+ON {INVENTORY_TABLE_NAME} (category ASC, stock_level DESC, id ASC);
+"""
+
+CREATE_CATEGORY_EXPIRY_INDEX_SQL = f"""
+CREATE INDEX IF NOT EXISTS idx_{INVENTORY_TABLE_NAME}_category_expiry
+ON {INVENTORY_TABLE_NAME} (category ASC, expiry_date ASC, id ASC);
+"""
+
 
 def create_inventory_table(conn: sqlite3.Connection, replace: bool = False) -> None:
     """Create the inventory table and indexes in the connected SQLite database.
@@ -59,6 +69,8 @@ def create_inventory_table(conn: sqlite3.Connection, replace: bool = False) -> N
         )
     conn.execute(CREATE_PRODUCT_INDEX_SQL)
     conn.execute(CREATE_CATEGORY_INDEX_SQL)
+    conn.execute(CREATE_CATEGORY_STOCK_INDEX_SQL)
+    conn.execute(CREATE_CATEGORY_EXPIRY_INDEX_SQL)
 
 
 def get_table_schema(

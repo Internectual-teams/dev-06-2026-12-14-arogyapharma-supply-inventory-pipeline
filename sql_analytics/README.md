@@ -1,6 +1,6 @@
 # SQL Analytics Module (`/sql_analytics`)
 
-Local SQLite ingestion and analytics module for the **ArogyaPharma Supply & Inventory Pipeline** (Tickets `DA-0002-W4-01`, `DA-0002-W4-02`).
+Local SQLite ingestion and analytics module for the **ArogyaPharma Supply & Inventory Pipeline** (Tickets `DA-0002-W4-01`, `DA-0002-W4-02`, `DA-0002-W4-03`).
 
 ## Expected Input Contract
 
@@ -46,6 +46,20 @@ Or directly as a script:
 
 ```bash
 python sql_analytics/category_analytics.py --db sql_analytics/arogya_inventory.db --query above-average
+```
+
+## Window-Function Stock Analytics (`DA-0002-W4-03`)
+
+SQL queries in `sql_analytics/window_stock_queries.sql` compute partitioned rankings (`ROW_NUMBER()`, `RANK()`) and running totals (`SUM() OVER`) backed by composite indexes on `(category, stock_level DESC, id)` and `(category, expiry_date, id)`:
+
+```bash
+python -m sql_analytics.window_analytics --db sql_analytics/arogya_inventory.db --query distribution
+```
+
+Or directly as a script:
+
+```bash
+python sql_analytics/window_analytics.py --db sql_analytics/arogya_inventory.db --query expiry-trends
 ```
 
 ## Running Tests

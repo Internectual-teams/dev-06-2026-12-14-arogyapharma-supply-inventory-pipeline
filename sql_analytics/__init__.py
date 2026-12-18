@@ -16,12 +16,16 @@ __all__ = [
     "INVENTORY_TABLE_NAME",
     "InventoryIngestionError",
     "create_inventory_table",
+    "execute_named_query",
+    "explain_window_query_plan",
     "get_table_schema",
     "ingest_csv_to_sqlite",
     "load_and_validate_csv",
     "load_queries",
     "run_above_average_categories",
     "run_category_stock_ranking",
+    "run_expiry_running_totals",
+    "run_partitioned_stock_distribution",
     "verify_table_schema",
 ]
 
@@ -37,6 +41,7 @@ def __getattr__(name: str):
         return getattr(ingest_inventory, name)
     if name in {
         "CategoryAnalyticsError",
+        "execute_named_query",
         "load_queries",
         "run_above_average_categories",
         "run_category_stock_ranking",
@@ -44,4 +49,12 @@ def __getattr__(name: str):
         from sql_analytics import category_analytics
 
         return getattr(category_analytics, name)
+    if name in {
+        "explain_window_query_plan",
+        "run_expiry_running_totals",
+        "run_partitioned_stock_distribution",
+    }:
+        from sql_analytics import window_analytics
+
+        return getattr(window_analytics, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
