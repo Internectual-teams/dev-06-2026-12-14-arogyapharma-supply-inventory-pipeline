@@ -1,12 +1,12 @@
-# SD-063-W2-01 - Design Data Structures for Medicine Batches
 
-> As a Software Developer, I want to define modular classes and dictionaries for tracking medicine batches so that the system can efficiently search and sort inventory records.
+## Acceptance Criteria
 
-## Acceptance criteria
-- [ ] Includes a well-structured Python module with classes and type hints
-- [ ] Implements sorting and searching algorithms for batch lookups
-- [ ] Contains unit tests covering edge cases like empty inputs or malformed types
-- [ ] Code structure follows clean architecture principles
-
-## Notes
-Explain your approach, decisions and how to run the code here.
+- [x] Created a MedicineBatch class with validation.
+- [x] Added type hints to class attributes and methods.
+- [x] Implemented InventoryManager for managing medicine batches.
+- [x] Added batch lookup using batch ID.
+- [x] Implemented category-based searching.
+- [x] Implemented sorting by quantity, expiry date, and medicine name.
+- [x] Added CSV inventory processing with error handling.
+- [x] Added unit tests using pytest.
+- [x] Covered edge cases such as empty inputs, duplicate IDs, and invalid data.
