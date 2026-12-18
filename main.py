@@ -1,146 +1,207 @@
 
-"""SD-063-W2-02: Implement Modular Data Validation Pipeline.
+"""ArogyaPharma Mock API Interface."""
 
-Validates medicine inventory records and inventory sets.
-"""
-
+import json
+import os
 from datetime import datetime
 
 
-REQUIRED_FIELDS = {
-    "batch_id",
-    "medicine_name",
-    "category",
-    "quantity",
-    "expiry_date"
-}
+DATA_FILE = "inventory_data.json"
 
 
-def validate_inventory_record(record):
-    """Validate a single medicine inventory dictionary."""
+def load_inventory():
+    """Load inventory records from the local JSON file."""
 
-    errors = []
+    if not os.path.exists(DATA_FILE):
+        return []
 
-    if not isinstance(record, dict):
-        return False, ["Inventory record must be a dictionary"]
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
 
-    missing_fields = REQUIRED_FIELDS - record.keys()
-    extra_fields = record.keys() - REQUIRED_FIELDS
+        if not isinstance(data, list):
+            raise ValueError("Inventory JSON must contain a list")
 
-    if missing_fields:
-        errors.append(
-            f"Missing fields: {', '.join(sorted(missing_fields))}"
+        return data
+
+    except (json.JSONDecodeError, OSError, ValueError) as error:
+        raise ValueError(f"Unable to load inventory data: {error}")
+
+
+def save_inventory(inventory):
+    """Save inventory records to the local JSON file."""
+
+    try:
+        with open(DATA_FILE, "w", encoding="utf-8") as file:
+            json.dump(inventory, file, indent=4)
+
+        return True
+
+    except (OSError, TypeError, ValueError):
+        return False
+
+
+def create_response(status_code, success, data=None, message=""):
+    """Create a standardized mock API response."""
+
+    return {
+        "status_code": status_code,
+        "success": success,
+        "data": data,
+        "message": message,
+        "timestamp": datetime.now().isoformat()
+    }
+
+
+def mock_api_request(method, endpoint, payload=None):
+    """Simulate API requests without using a live server."""
+
+    if not isinstance(method, str) or not isinstance(endpoint, str):
+        return create_response(
+            400, False, message="Method and endpoint must be strings"
         )
 
-    if extra_fields:
-        errors.append(
-            f"Unexpected fields: {', '.join(sorted(extra_fields))}"
+    method = method.upper()
+    endpoint = endpoint.strip()
+
+    if not endpoint.startswith("/") or "?" in endpoint:
+        return create_response(
+            400, False, message="Invalid API endpoint"
         )
 
-    for field in ("batch_id", "medicine_name", "category"):
-        if field in record:
-            value = record[field]
+    allowed_methods = {"GET", "POST", "PUT", "DELETE"}
 
-            if not isinstance(value, str) or not value.strip():
-                errors.append(f"{field} must be a non-empty string")
+    if method not in allowed_methods:
+        return create_response(
+            405, False, message="Method not allowed"
+        )
 
-    if "quantity" in record:
-        quantity = record["quantity"]
+    if endpoint != "/inventory" and not endpoint.startswith("/inventory/"):
+        return create_response(
+            404, False, message="Endpoint not found"
+        )
 
-        if isinstance(quantity, bool) or not isinstance(quantity, int):
-            errors.append("Quantity must be an integer")
-        elif quantity < 0:
-            errors.append("Quantity cannot be negative")
+    try:
+        inventory = load_inventory()
+    except ValueError as error:
+        return create_response(500, False, message=str(error))
 
-    if "expiry_date" in record:
-        expiry_date = record["expiry_date"]
+    if endpoint == "/inventory":
 
-        if not isinstance(expiry_date, str):
-            errors.append("Expiry date must be a string")
-        else:
-            try:
-                parsed_date = datetime.strptime(
-                    expiry_date, "%Y-%m-%d"
+        if method == "GET":
+            return create_response(
+                200, True, inventory, "Inventory retrieved successfully"
+            )
+
+        if method == "POST":
+            if not isinstance(payload, dict):
+                return create_response(
+                    400, False, message="Request payload must be a dictionary"
                 )
 
-                if parsed_date.strftime("%Y-%m-%d") != expiry_date:
-                    errors.append("Expiry date must use YYYY-MM-DD format")
+            batch_id = payload.get("batch_id")
 
-            except ValueError:
-                errors.append("Expiry date must be a valid YYYY-MM-DD date")
+            if not isinstance(batch_id, str) or not batch_id.strip():
+                return create_response(
+                    400, False, message="A valid batch_id is required"
+                )
 
-    return len(errors) == 0, errors
+            if any(item.get("batch_id") == batch_id for item in inventory):
+                return create_response(
+                    409, False, message="Batch ID already exists"
+                )
 
+            inventory.append(payload.copy())
 
-def validate_inventory_set(inventory_set):
-    """Validate a set containing unique medicine batch IDs."""
+            if not save_inventory(inventory):
+                return create_response(
+                    500, False, message="Unable to save inventory"
+                )
 
-    errors = []
-
-    if not isinstance(inventory_set, (set, frozenset)):
-        return False, ["Inventory IDs must be provided as a set"]
-
-    for batch_id in inventory_set:
-        if not isinstance(batch_id, str) or not batch_id.strip():
-            errors.append("Every batch ID must be a non-empty string")
-
-    return len(errors) == 0, errors
-
-
-def validate_inventory_batch(records):
-    """Validate multiple inventory records efficiently."""
-
-    if not isinstance(records, (list, tuple)):
-        return False, ["Inventory batch must be a list or tuple"]
-
-    errors = []
-    seen_batch_ids = set()
-
-    for index, record in enumerate(records):
-        is_valid, record_errors = validate_inventory_record(record)
-
-        if not is_valid:
-            for error in record_errors:
-                errors.append(f"Record {index + 1}: {error}")
-            continue
-
-        batch_id = record["batch_id"]
-
-        if batch_id in seen_batch_ids:
-            errors.append(
-                f"Record {index + 1}: Duplicate batch ID '{batch_id}'"
+            return create_response(
+                201, True, payload, "Inventory record created successfully"
             )
-        else:
-            seen_batch_ids.add(batch_id)
 
-    return len(errors) == 0, errors
+        return create_response(
+            405, False, message="Method not allowed for this endpoint"
+        )
+
+    batch_id = endpoint[len("/inventory/"):]
+
+    if not batch_id or "/" in batch_id:
+        return create_response(
+            400, False, message="Invalid batch ID"
+        )
+
+    record_index = next(
+        (
+            index for index, item in enumerate(inventory)
+            if isinstance(item, dict) and item.get("batch_id") == batch_id
+        ),
+        None
+    )
+
+    if record_index is None:
+        return create_response(
+            404, False, message="Inventory record not found"
+        )
+
+    if method == "GET":
+        return create_response(
+            200, True, inventory[record_index],
+            "Inventory record retrieved successfully"
+        )
+
+    if method == "PUT":
+        if not isinstance(payload, dict):
+            return create_response(
+                400, False, message="Request payload must be a dictionary"
+            )
+
+        if payload.get("batch_id", batch_id) != batch_id:
+            return create_response(
+                400, False, message="Batch ID cannot be changed"
+            )
+
+        updated_record = inventory[record_index].copy()
+        updated_record.update(payload)
+        updated_record["batch_id"] = batch_id
+
+        inventory[record_index] = updated_record
+
+        if not save_inventory(inventory):
+            return create_response(
+                500, False, message="Unable to update inventory"
+            )
+
+        return create_response(
+            200, True, updated_record, "Inventory updated successfully"
+        )
+
+    if method == "DELETE":
+        deleted_record = inventory.pop(record_index)
+
+        if not save_inventory(inventory):
+            return create_response(
+                500, False, message="Unable to delete inventory"
+            )
+
+        return create_response(
+            200, True, deleted_record, "Inventory deleted successfully"
+        )
+
+    return create_response(
+        405, False, message="Method not allowed"
+    )
 
 
 def main():
-    """Run a sample inventory validation."""
+    """Demonstrate mock API operations."""
 
-    sample_inventory = {
-        "batch_id": "MED001",
-        "medicine_name": "Paracetamol",
-        "category": "Pain Relief",
-        "quantity": 100,
-        "expiry_date": "2027-12-31"
-    }
+    response = mock_api_request("GET", "/inventory")
 
-    is_valid, errors = validate_inventory_record(sample_inventory)
-
-    if is_valid:
-        print("Inventory record is valid.")
-    else:
-        print("Inventory record is invalid.")
-        for error in errors:
-            print(error)
-
-    inventory_ids = {"MED001", "MED002", "MED003"}
-
-    is_valid, errors = validate_inventory_set(inventory_ids)
-
-    print("Inventory set is valid." if is_valid else errors)
+    print("Mock API Response:")
+    print(json.dumps(response, indent=4))
 
 
 if __name__ == "__main__":
