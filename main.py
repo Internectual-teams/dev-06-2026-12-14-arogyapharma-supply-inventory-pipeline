@@ -1,103 +1,72 @@
 
+"""DA-038-W2-04: Write Comprehensive EDA Findings Note"""
+
 import pandas as pd
 from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
-
-INPUT_FILE = BASE_DIR / "raw_inventory.csv"
-OUTPUT_FILE = BASE_DIR / "cleaned_inventory.csv"
+INPUT_FILE = BASE_DIR / "cleaned_inventory.csv"
 
 
-def clean_inventory(input_file):
-    # Load the raw inventory data
-    df = pd.read_csv(input_file)
+def perform_eda():
+    # Load the cleaned inventory dataset
+    df = pd.read_csv(INPUT_FILE, parse_dates=["date"])
 
-    # Standardize column names
-    df.columns = (
-        df.columns.str.strip()
-        .str.lower()
-        .str.replace(" ", "_")
-    )
+    print("AROGYAPHARMA - EDA FINDINGS")
+    print("--------------------------")
 
-    # Remove completely duplicated rows
-    df = df.drop_duplicates().copy()
+    # Basic dataset information
+    print("\n1. DATA OVERVIEW")
+    print("Total records:", len(df))
+    print("Total columns:", len(df.columns))
 
-    # Clean text columns
-    text_columns = [
-        "transaction_id",
-        "region",
-        "medicine",
-        "category",
-        "supplier"
+    # Data quality
+    print("\n2. DATA QUALITY")
+    print("Missing values:", df.isna().sum().sum())
+    print("Duplicate rows:", df.duplicated().sum())
+
+    # Numeric distribution
+    print("\n3. STOCK DISTRIBUTION")
+    print("Average stock:", round(df["stock_quantity"].mean(), 2))
+    print("Median stock:", df["stock_quantity"].median())
+    print("Minimum stock:", df["stock_quantity"].min())
+    print("Maximum stock:", df["stock_quantity"].max())
+
+    # Outlier detection using IQR
+    q1 = df["stock_quantity"].quantile(0.25)
+    q3 = df["stock_quantity"].quantile(0.75)
+    iqr = q3 - q1
+
+    lower_bound = q1 - 1.5 * iqr
+    upper_bound = q3 + 1.5 * iqr
+
+    outliers = df[
+        (df["stock_quantity"] < lower_bound) |
+        (df["stock_quantity"] > upper_bound)
     ]
 
-    for column in text_columns:
-        df[column] = df[column].astype("string").str.strip()
+    print("\n4. OUTLIER ANALYSIS")
+    print("Q1:", q1)
+    print("Q3:", q3)
+    print("IQR:", iqr)
+    print("Lower bound:", lower_bound)
+    print("Upper bound:", upper_bound)
+    print("Outliers detected:", len(outliers))
 
-    # Convert date column
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    # Region distribution
+    print("\n5. REGIONAL DISTRIBUTION")
+    print(df.groupby("region")["stock_quantity"].sum())
 
-    # Convert numeric columns
-    numeric_columns = [
-        "stock_quantity",
-        "reorder_level",
-        "unit_cost_inr"
-    ]
+    # Medicine category distribution
+    print("\n6. CATEGORY DISTRIBUTION")
+    print(df.groupby("category")["stock_quantity"].sum())
 
-    for column in numeric_columns:
-        df[column] = pd.to_numeric(df[column], errors="coerce")
+    # Supplier distribution
+    print("\n7. SUPPLIER DISTRIBUTION")
+    print(df["supplier"].value_counts())
 
-    # Handle missing numeric values using median
-    for column in numeric_columns:
-        if df[column].isna().any():
-            median_value = df[column].median()
-            if pd.notna(median_value):
-                df[column] = df[column].fillna(median_value)
-
-    # Handle missing text and date values using mode
-    for column in ["date"] + text_columns:
-        if df[column].isna().any():
-            mode_values = df[column].mode()
-            if not mode_values.empty:
-                df[column] = df[column].fillna(mode_values.iloc[0])
-
-    # Return cleaned dataset
-    return df
-
-
-def validate_inventory(df):
-    expected_columns = [
-        "transaction_id",
-        "date",
-        "region",
-        "medicine",
-        "category",
-        "stock_quantity",
-        "reorder_level",
-        "unit_cost_inr",
-        "supplier"
-    ]
-
-    assert list(df.columns) == expected_columns
-    assert not df.duplicated().any()
-    assert df.isna().sum().sum() == 0
-    assert df["transaction_id"].is_unique
-
-    return True
+    print("\nEDA ANALYSIS COMPLETED SUCCESSFULLY!")
 
 
 if __name__ == "__main__":
-    cleaned_df = clean_inventory(INPUT_FILE)
-
-    validate_inventory(cleaned_df)
-
-    cleaned_df.to_csv(OUTPUT_FILE, index=False, date_format="%Y-%m-%d")
-
-    print("INVENTORY CLEANING COMPLETED")
-    print("---------------------------")
-    print("Total records:", len(cleaned_df))
-    print("Total columns:", len(cleaned_df.columns))
-    print("Duplicate rows:", cleaned_df.duplicated().sum())
-    print("Missing values:", cleaned_df.isna().sum().sum())
-    print("Schema validation: PASSED")
-    print("Output saved as:", OUTPUT_FILE.name)
+    perform_eda()
